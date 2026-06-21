@@ -1,7 +1,5 @@
 import java.io.File;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -42,10 +40,17 @@ public class Main {
 
             System.out.print("$ ");
 
+            if (!sc.hasNextLine()) {
+                break;
+            }
+
             String input = sc.nextLine();
 
-            String[] parts = input.split(" ");
+            if (input.isEmpty()) {
+                continue;
+            }
 
+            String[] parts = input.split(" ");
             String command = parts[0];
 
             // exit
@@ -97,19 +102,10 @@ public class Main {
 
                 if (executable != null) {
 
-                    List<String> cmd = new ArrayList<>();
+                    // keep original command name as argv[0]
+                    ProcessBuilder pb = new ProcessBuilder(parts);
 
-                    // actual executable path
-                    cmd.add(executable);
-
-                    // remaining arguments
-                    for (int i = 1; i < parts.length; i++) {
-                        cmd.add(parts[i]);
-                    }
-
-                    ProcessBuilder pb = new ProcessBuilder(cmd);
-
-                    // preserve original argv[0]
+                    // execute actual file
                     pb.command().set(0, executable);
 
                     pb.inheritIO();
