@@ -8,8 +8,8 @@ public class Main {
 
     static boolean isBuiltin(String command) {
         return command.equals("exit")
-            || command.equals("echo")
-            || command.equals("type");
+                || command.equals("echo")
+                || command.equals("type");
     }
 
     static String findExecutable(String command) {
@@ -20,7 +20,9 @@ public class Main {
             return null;
         }
 
-        for (String dir : path.split(File.pathSeparator)) {
+        String[] directories = path.split(File.pathSeparator);
+
+        for (String dir : directories) {
 
             File file = new File(dir, command);
 
@@ -46,22 +48,27 @@ public class Main {
 
             String command = parts[0];
 
+            // exit
             if (command.equals("exit")) {
                 break;
             }
 
+            // echo
             else if (command.equals("echo")) {
+
                 if (parts.length > 1) {
                     System.out.println(
-                        String.join(" ",
-                            Arrays.copyOfRange(parts, 1, parts.length)
-                        )
+                            String.join(
+                                    " ",
+                                    Arrays.copyOfRange(parts, 1, parts.length)
+                            )
                     );
                 } else {
                     System.out.println();
                 }
             }
 
+            // type
             else if (command.equals("type")) {
 
                 if (parts.length > 1) {
@@ -72,10 +79,10 @@ public class Main {
                         System.out.println(target + " is a shell builtin");
                     } else {
 
-                        String path = findExecutable(target);
+                        String executable = findExecutable(target);
 
-                        if (path != null) {
-                            System.out.println(target + " is " + path);
+                        if (executable != null) {
+                            System.out.println(target + " is " + executable);
                         } else {
                             System.out.println(target + ": not found");
                         }
@@ -83,6 +90,7 @@ public class Main {
                 }
             }
 
+            // external programs
             else {
 
                 String executable = findExecutable(command);
@@ -91,19 +99,24 @@ public class Main {
 
                     List<String> cmd = new ArrayList<>();
 
+                    // actual executable path
                     cmd.add(executable);
 
+                    // remaining arguments
                     for (int i = 1; i < parts.length; i++) {
                         cmd.add(parts[i]);
                     }
 
                     ProcessBuilder pb = new ProcessBuilder(cmd);
 
+                    // preserve original argv[0]
+                    pb.command().set(0, executable);
+
                     pb.inheritIO();
 
-                    Process p = pb.start();
+                    Process process = pb.start();
 
-                    p.waitFor();
+                    process.waitFor();
 
                 } else {
                     System.out.println(command + ": command not found");
