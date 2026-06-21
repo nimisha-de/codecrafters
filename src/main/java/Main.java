@@ -1,3 +1,4 @@
+
 import java.util.Scanner;
 
 public class Main {
@@ -11,10 +12,16 @@ public class Main {
             String input = sc.nextLine();
 
             if (input.equals("exit")) {
-                break;   // terminate shell
+                break;
             }
 
-            System.out.println(input + ": command not found");
+            else if (input.startsWith("echo ")) {
+                System.out.println(input.substring(5));
+            }
+
+            else {
+                System.out.println(input + ": command not found");
+            }
         }
 
         sc.close();
